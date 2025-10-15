@@ -1,6 +1,6 @@
 ---
 - name: Install and start Apache on Ubuntu
-  hosts: all
+  hosts: localhost
   become: yes
   tasks:
     - name: Update apt package index
@@ -12,9 +12,15 @@
         name: apache2
         state: present
 
-    - name: Ensure Apache2 is running and enabled
-      service:
-        name: apache2
-        state: started
-        enabled: yes
+    - name: Copies an index.html file to /var/www/html
+      copy:
+        src: index.html
+        dest: /var/www/html
+      notify: Restart Apache
+
+  handlers:
+      - name: Restart Apache
+        service:
+         name: apache2
+         state: started
 
